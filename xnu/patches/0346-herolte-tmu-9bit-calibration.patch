@@ -1,0 +1,35 @@
+diff --git a/bsd/dev/herolte_gpu.c b/bsd/dev/herolte_gpu.c
+--- a/bsd/dev/herolte_gpu.c
++++ b/bsd/dev/herolte_gpu.c
+@@ -2866,8 +2866,9 @@
+ 	/*
+ 	 * (0331) The heat is the SoC's: the battery's TEMP stayed at 28.0 C for a whole session (boot-0330: written by the
+ 	 * host on Android, not measured). The TMUs read fine (boot-0330) and are calibrated by their own fuses, two points
+-	 * as Samsung's exynos8890 data (25 and 85 C): TRIMINFO bits 7:0 the code at 25 C, 15:8 the code at 85 C; their
+-	 * CURRENT_TEMP, bits 7:0, gave 44-49 C with the UI running. herohot=N, 80 C by default, back under N - 10.
++	 * as Samsung's Exynos7 TMU layout: TRIMINFO bits 8:0 at 25 C, bits 16:9 at 85 C, CURRENT_TEMP bits 8:0.
++	 * (0346) Calibration decoding backported from e437bc30539400ca830d4007a7627264618ebd28 (9197).
++	 * herohot=N, 80 C by default, back under N - 10. The existing iOS 16 rate policy is unchanged.
+ 	 * herotmu=0: no TMU read at all (and no heat limit).
+ 	 */
+ 	uint32_t hot = 80, tmu_on = 1;
+@@ -2891,8 +2892,8 @@
+ 		tmu[i] = ml_io_map(hp_tmu_pa[i], 0x1000);
+ 		if (tmu[i]) {
+ 			uint32_t trim = hg_rd(tmu[i], 0x0);
+-			e25[i] = (int)(trim & 0xff);
+-			e85[i] = (int)((trim >> 8) & 0xff);
++			e25[i] = (int)(trim & 0x1ff);
++			e85[i] = (int)((trim >> 9) & 0xff);
+ 			if (e25[i] > 0 && e85[i] > e25[i] + 20) {
+ 				sensors |= 1u << i;
+ 			}
+@@ -2937,7 +2938,7 @@
+ 			if (!(sensors & (1u << i))) {
+ 				continue;
+ 			}
+-			int code = (int)(hg_rd(tmu[i], 0x40) & 0xff);
++			int code = (int)(hg_rd(tmu[i], 0x40) & 0x1ff);
+ 			int t = (code - e25[i]) * 60 / (e85[i] - e25[i]) + 25;
+ 			if (t > 0 && t < 130) {
+ 				c[i] = t;
