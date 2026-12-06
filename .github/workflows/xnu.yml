@@ -1,3 +1,4 @@
+# Register this build workflow in the owner's repository.
 name: xnu
 
 on:

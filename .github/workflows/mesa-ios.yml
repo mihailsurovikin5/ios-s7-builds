@@ -1,3 +1,4 @@
+# Register this build workflow in the owner's repository.
 name: mesa-ios
 
 # Mesa's Panfrost (Mali-T880, Midgard) inside OSMesa for the S7's iOS
