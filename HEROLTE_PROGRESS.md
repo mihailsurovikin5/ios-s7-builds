@@ -497,3 +497,10 @@ Para el 8890 (kernel de Samsung `drivers/video/fbdev/exynos/decon_8890`, GPL; co
 - 0346 backports only the three TMU field decoding changes from the author's e437bc30539400ca830d4007a7627264618ebd28 (9197, patches-11215): 25 C calibration uses bits 8:0, the 85 C calibration starts at bit 9, and CURRENT_TEMP uses bits 8:0. The existing iOS 16 clock/thermal policy is preserved.
 - Validation before CI: generated against the fully patched source from run 47685759525; git apply --check passes; four documented calibration pairs map to their 25 C and 85 C endpoints. A fresh kernel build is required before BOOT packaging.
 - This is source/build evidence, not a physical temperature measurement or a new iOS boot. Keep heropower and herotmu enabled and verify real behavior on the device. Do not select the original uncorrected kernel for a new installation.
+
+### Host build validation after 0346
+
+- Corrected kernel CI run 47687891437 completed successfully, including the Cortex-A53 LSE compatibility scan. Kernel SHA-256: 0689450d0af3b45eb4d5856b0e1ba7dc5279573c5833cc1f7ed443fb811686b8.
+- The final bsd/dev/herolte_gpu.c recovered from that run's build-tree artifact is byte-for-byte identical to the reviewed three-field backport; source SHA-256: 398633b18f4979f078102144852057bfef031e29d821dc29da3f84b24abbf188.
+- Ubuntu loader run 47686700342 completed successfully. xnu_boot.Image is 12320 bytes; the arm64 Image magic and alignment checks pass. This provides a host-build route when WSL is unavailable.
+- These are build/source checks only. Physical iOS boot and measured thermal behavior remain unverified.
