@@ -1,0 +1,38 @@
+name: s7-loader
+on:
+  workflow_dispatch:
+  push:
+    branches: [herolte]
+    paths:
+      - ".github/workflows/s7-loader.yml"
+      - "shim/herolte/**"
+      - "shim/fdt.c"
+      - "shim/fdt.h"
+permissions:
+  contents: read
+concurrency:
+  group: s7-loader-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the AArch64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+      - name: Build and verify the loader Images
+        run: CROSS=aarch64-linux-gnu- sh shim/herolte/build.sh
+      - name: Record checksums
+        working-directory: shim/herolte/out
+        run: sha256sum probe.Image xnu_boot.Image > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: herolte-loader-linux
+          path: |
+            shim/herolte/out/*.Image
+            shim/herolte/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
